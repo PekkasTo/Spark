@@ -1,0 +1,52 @@
+workflows:
+  spark-unsigned:
+    name: Spark unsigned ipa (для Feather)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build without signing
+        script: |
+          xcodebuild -project Spark.xcodeproj -scheme Spark -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package ipa
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Spark.app Payload/
+          zip -r Spark-unsigned.ipa Payload
+    artifacts:
+      - Spark-unsigned.ipa
+  spark-ios:
+    name: Spark iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: Spark   # имя API-ключа, которое ты задашь в Codemagic
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.example.spark   # <-- ЗАМЕНИ на свой Bundle ID
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set build number
+        script: agvtool new-version -all $BUILD_NUMBER
+      - name: Build ipa
+        script: xcode-project build-ipa --project "Spark.xcodeproj" --scheme "Spark"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
