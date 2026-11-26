@@ -8,6 +8,13 @@ workflows:
     scripts:
       - name: Install XcodeGen
         script: brew install xcodegen
+      - name: Fix project layout
+        script: |
+          mkdir -p Spark/Assets.xcassets/AppIcon.appiconset
+          mv *.swift Spark/ 2>/dev/null || true
+          if [ -f icon.png ]; then cp icon.png Spark/Assets.xcassets/AppIcon.appiconset/icon.png; fi
+          echo '{"info":{"author":"xcode","version":1}}' > Spark/Assets.xcassets/Contents.json
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Spark/Assets.xcassets/AppIcon.appiconset/Contents.json
       - name: Generate Xcode project
         script: xcodegen generate
       - name: Build without signing
@@ -36,6 +43,13 @@ workflows:
     scripts:
       - name: Install XcodeGen
         script: brew install xcodegen
+      - name: Fix project layout
+        script: |
+          mkdir -p Spark/Assets.xcassets/AppIcon.appiconset
+          mv *.swift Spark/ 2>/dev/null || true
+          if [ -f icon.png ]; then cp icon.png Spark/Assets.xcassets/AppIcon.appiconset/icon.png; fi
+          echo '{"info":{"author":"xcode","version":1}}' > Spark/Assets.xcassets/Contents.json
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Spark/Assets.xcassets/AppIcon.appiconset/Contents.json
       - name: Generate Xcode project
         script: xcodegen generate
       - name: Set up code signing
